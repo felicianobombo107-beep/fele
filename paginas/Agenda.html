@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agenda Oficial | Ministério EFRAIM</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root { --primary: #f5a623; --dark: #0b2a4a; --accent: #1e4b7a; --bg: #f0f2f5; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        html, body { width: 100%; height: 100%; background: var(--bg); overflow-x: hidden; }
+
+        header {
+            position: fixed; top: 0; width: 100%; height: 160px;
+            background: var(--dark); color: #fff;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 1000; border-bottom: 4px solid var(--primary);
+            text-align: center; padding: 10px;
+        }
+
+        .logo-container {
+            width: 70px; height: 70px; background: var(--primary);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 2px solid #fff;
+        }
+        .logo-container i { font-size: 2rem; color: var(--dark); }
+
+        header h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.1rem, 5vw, 1.6rem); color: var(--primary); text-transform: uppercase; }
+        header p { font-size: clamp(0.6rem, 2.5vw, 0.75rem); text-transform: uppercase; letter-spacing: 2px; opacity: 0.9; }
+
+        main { padding: 180px 15px 80px; max-width: 1200px; margin: 0 auto; }
+        .agenda-grid { 
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+            gap: 25px; width: 100%;
+        }
+
+        .dia-card { 
+            background: #fff; border-radius: 20px; overflow: hidden; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+            animation: slideUp 0.6s ease-out forwards;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .dia-header { 
+            background: linear-gradient(135deg, var(--dark), var(--accent)); 
+            padding: 18px 25px; color: #fff; display: flex; justify-content: space-between; align-items: center; 
+        }
+        .dia-header h3 { font-size: 1.1rem; font-weight: 800; }
+
+        .event-row { padding: 15px 25px; border-bottom: 1px solid #f4f4f4; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+        .ev-name { font-weight: 600; color: var(--dark); font-size: 0.95rem; flex: 1; }
+        .ev-time { background: #fff9ed; color: var(--primary); padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; white-space: nowrap; }
+
+        .modal { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(11, 42, 74, 0.97); display: none; 
+            justify-content: center; align-items: center; 
+            z-index: 2000; backdrop-filter: blur(5px); padding: 20px;
+        }
+
+        .modal-box { 
+            background: #fff; width: 100%; max-width: 400px; border-radius: 25px; 
+            padding: 40px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        #modalEdicao { align-items: flex-start; overflow-y: auto; }
+        #modalEdicao .modal-box { margin-top: 50px; margin-bottom: 50px; max-width: 500px; }
+
+        .close-modal { position: absolute; top: 20px; right: 25px; font-size: 1.8rem; cursor: pointer; color: #ccc; }
+
+        .login-content { text-align: center; }
+        .login-content i { font-size: 3.5rem; color: var(--dark); margin-bottom: 20px; }
+        .login-content h2 { margin-bottom: 25px; color: var(--dark); font-weight: 800; }
+
+        .edit-block { background: #fdfdfd; padding: 18px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #eee; text-align: left; }
+        input { width: 100%; padding: 15px; margin-top: 10px; border-radius: 12px; border: 1px solid #ddd; font-size: 16px; outline: none; }
+        input:focus { border-color: var(--primary); }
+        label { font-size: 0.7rem; font-weight: 800; color: #aaa; text-transform: uppercase; }
+
+        .btn-action { width: 100%; padding: 16px; background: var(--dark); color: var(--primary); border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 15px; text-transform: uppercase; }
+        .btn-add { width: 100%; padding: 10px; background: var(--accent); color: #fff; border: none; border-radius: 10px; margin-top: 10px; cursor: pointer; font-size: 0.8rem; font-weight: 700; }
+
+        .admin-trigger { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--dark); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--primary); cursor: pointer; z-index: 1100; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+
+        #toast {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--dark); color: var(--primary); padding: 30px;
+            border-radius: 20px; border: 3px solid var(--primary);
+            display: none; text-align: center; font-weight: 800; z-index: 5000; width: 85%; max-width: 380px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container"><i class="fas fa-church"></i></div>
+    <h1>Ministério Maculusso</h1>
+    <p>Agenda Oficial • EFRAIM</p>
+</header>
+
+<main><div class="agenda-grid" id="agendaGrid"></div></main>
+
+<div id="toast">Alterações Guardadas com Sucesso!</div>
+<div class="admin-trigger" onclick="abrirLogin()"><i class="fas fa-fingerprint"></i></div>
+
+<div class="modal" id="modalLogin">
+    <div class="modal-box">
+        <span class="close-modal" onclick="fecharModais()">&times;</span>
+        <div class="login-content">
+            <i class="fas fa-shield-halved"></i>
+            <h2>Acesso Gestor</h2>
+            <input type="password" id="inputSenha" placeholder="Introduza o Código" style="text-align:center;" autocomplete="off">
+            <button class="btn-action" onclick="validarLogin()">Entrar no Sistema</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalEdicao">
+    <div class="modal-box">
+        <span class="close-modal" onclick="fecharModais()">&times;</span>
+        <h2 style="color: var(--dark); border-bottom: 4px solid var(--primary); padding-bottom: 10px; margin-bottom: 25px;">Editar Agenda</h2>
+        <div id="containerEditor"></div>
+        <div style="margin-top: 25px; padding: 20px; background: #f0f2f5; border-radius: 15px;">
+            <label>Mudar Senha de Gestão</label>
+            <input type="text" id="novaSenhaInput" autocomplete="off">
+        </div>
+        <button class="btn-action" onclick="finalizarEdicao()">Publicar Alterações</button>
+    </div>
+</div>
+
+<script>
+    const agendaOriginal = [
+        { dia: "Segunda-feira", icon: "fa-pray", eventos: [{ n: "Primeiro Culto", h: "18:30 - 20:00" }] },
+        { dia: "Terça-feira", icon: "fa-heart-pulse", eventos: [{ n: "Corrente da Saúde", h: "18:30 - 20:00" }] },
+        { dia: "Quarta-feira", icon: "fa-person-breastfeeding", eventos: [{ n: "Consultório Pastoral", h: "10:00-12:00" }, { n: "Culto das Mamães", h: "18:00-22:00" }] },
+        { dia: "Quinta-feira", icon: "fa-bolt", eventos: [{ n: "Libertação", h: "18:30 - 20:00" }] },
+        { dia: "Sexta-feira", icon: "fa-book-open", eventos: [{ n: "Ensino", h: "18:30 - 20:00" }] },
+        { dia: "Sábado", icon: "fa-briefcase", eventos: [{ n: "Negócios", h: "07:00-09:00" }, { n: "Adolescentes", h: "12:00-14:00" }, { n: "Jovens", h: "17:00-18:00" }] },
+        { dia: "Domingo", icon: "fa-church", eventos: [{ n: "1º Culto", h: "07:00-09:30" }, { n: "2º Culto", h: "10:00-12:00" }] }
+    ];
+
+    let db = JSON.parse(localStorage.getItem('efraim_v_final_sync')) || agendaOriginal;
+    let senhaMestra = localStorage.getItem('efraim_p_final_sync') || "1234";
+
+    function render() {
+        const grid = document.getElementById('agendaGrid');
+        grid.innerHTML = "";
+        db.forEach((d) => {
+            let cardsHtml = `<div class="dia-card">
+                <div class="dia-header"><h3>${d.dia}</h3><i class="fas ${d.icon}"></i></div>
+                <div class="event-list">`;
+            d.eventos.forEach(e => {
+                cardsHtml += `<div class="event-row"><span class="ev-name">${e.n}</span><span class="ev-time">${e.h}</span></div>`;
+            });
+            grid.innerHTML += cardsHtml + `</div></div>`;
+        });
+    }
+
+    function abrirLogin() { 
+        limparCamposSenha(); // Limpa antes de abrir
+        document.getElementById('modalLogin').style.display = 'flex'; 
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function fecharModais() { 
+        limparCamposSenha(); // Limpa ao fechar
+        document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); 
+        document.body.style.overflow = 'auto';
+    }
+
+    function limparCamposSenha() {
+        // Esta função garante que o campo da senha fique vazio sempre
+        document.getElementById('inputSenha').value = "";
+    }
+
+    function validarLogin() {
+        const passInput = document.getElementById('inputSenha').value;
+        if(passInput === senhaMestra) {
+            document.getElementById('modalLogin').style.display = 'none';
+            abrirPainelEdicao();
+        } else { 
+            alert("Acesso Negado!"); 
+            limparCamposSenha();
+        }
+    }
+
+    function abrirPainelEdicao() {
+        const container = document.getElementById('containerEditor');
+        container.innerHTML = "";
+        document.getElementById('modalEdicao').style.display = 'flex';
+        document.getElementById('novaSenhaInput').value = senhaMestra;
+
+        db.forEach((d, dIdx) => {
+            let block = document.createElement('div');
+            block.className = 'edit-block';
+            block.innerHTML = `<label>Dia</label><input type="text" value="${d.dia}" onchange="db[${dIdx}].dia=this.value">`;
+            d.eventos.forEach((e, eIdx) => {
+                block.innerHTML += `
+                <div style="margin-top:10px; border-top:1px solid #eee; padding-top:10px;">
+                    <label>Culto</label><input type="text" value="${e.n}" onchange="db[${dIdx}].eventos[${eIdx}].n=this.value">
+                    <label>Horário</label><input type="text" value="${e.h}" onchange="db[${dIdx}].eventos[${eIdx}].h=this.value">
+                </div>`;
+            });
+            let btn = document.createElement('button');
+            btn.className = 'btn-add'; btn.innerText = "+ Novo Horário";
+            btn.onclick = () => { db[dIdx].eventos.push({n:"Novo", h:"00:00"}); abrirPainelEdicao(); };
+            block.appendChild(btn);
+            container.appendChild(block);
+        });
+    }
+
+    function finalizarEdicao() {
+        localStorage.setItem('efraim_v_final_sync', JSON.stringify(db));
+        localStorage.setItem('efraim_p_final_sync', document.getElementById('novaSenhaInput').value);
+        senhaMestra = document.getElementById('novaSenhaInput').value; // Atualiza a senha na memória
+        
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        setTimeout(() => { 
+            toast.style.display = 'none'; 
+            fecharModais(); 
+            render(); 
+        }, 1800);
+    }
+    render();
+</script>
+</body>
+</html>

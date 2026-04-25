@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ministérios | EFRAIM</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root { 
+            --primary: #f5a623; 
+            --dark: #0b2a4a; 
+            --bg: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: #333; overflow-x: hidden; }
+
+        /* --- HEADER --- */
+        .min-hero {
+            background: linear-gradient(rgba(11, 42, 74, 0.9), rgba(11, 42, 74, 0.9)), 
+                        url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+            color: #fff; padding: 80px 5%; text-align: center;
+        }
+        .min-hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3rem); }
+        .min-hero p { color: var(--primary); text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; margin-top: 10px; }
+
+        /* --- GRID DE MINISTÉRIOS --- */
+        .container { 
+            max-width: 1200px; margin: -40px auto 80px; padding: 0 20px; 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 30px;
+        }
+
+        .min-card {
+            background: #fff; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: 0.4s; position: relative;
+            border-bottom: 4px solid transparent;
+        }
+        .min-card:hover { transform: translateY(-10px); border-bottom: 4px solid var(--primary); }
+
+        .min-img { width: 100%; height: 200px; overflow: hidden; position: relative; }
+        .min-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .min-card:hover .min-img img { scale: 1.1; }
+
+        .min-icon {
+            position: absolute; top: 180px; right: 25px;
+            width: 50px; height: 50px; background: var(--primary);
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; color: #fff; font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(245, 166, 35, 0.4); z-index: 2;
+        }
+
+        .min-info { padding: 35px 25px 25px; }
+        .min-info h3 { color: var(--dark); margin-bottom: 10px; font-size: 1.3rem; }
+        .min-info p { font-size: 0.9rem; color: #666; line-height: 1.6; margin-bottom: 20px; }
+        
+        .leader-tag {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.8rem; font-weight: 600; color: #888;
+        }
+        .leader-tag i { color: var(--primary); }
+
+        .btn-join {
+            display: block; width: 100%; padding: 12px; margin-top: 20px;
+            background: #f8fafc; color: var(--dark); text-align: center;
+            text-decoration: none; border-radius: 10px; font-weight: 700;
+            font-size: 0.85rem; text-transform: uppercase; transition: 0.3s;
+        }
+        .btn-join:hover { background: var(--dark); color: #fff; }
+
+        /* VOLTAR */
+        .back-nav { text-align: center; margin-bottom: 40px; }
+        .back-nav a { color: var(--dark); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            .container { grid-template-columns: 1fr; margin-top: 20px; }
+            .min-hero { padding: 60px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="min-hero">
+        <h1 data-aos="fade-down">Nossos Ministérios</h1>
+        <p data-aos="fade-up">Há um lugar especial para você servir</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="min-card" data-aos="zoom-in">
+            <div class="min-img">
+                <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=600&auto=format&fit=crop" alt="Louvor">
+                <div class="min-icon"><i class="fas fa-music"></i></div>
+            </div>
+            <div class="min-info">
+                <h3>Adoração e Louvor</h3>
+                <p>Responsável por conduzir a igreja à presença de Deus através da música e das artes cénicas.</p>
+                <div class="leader-tag">
+                    <i class="fas fa-user-circle"></i>
+                    Líder: Diácono João Manuel
+                </div>
+                <a href="#" class="btn-join">Quero Participar</a>
+            </div>
+        </div>
+
+        <div class="min-card" data-aos="zoom-in" data-aos-delay="100">
+            <div class="min-img">
+                <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=600&auto=format&fit=crop" alt="Jovens">
+                <div class="min-icon"><i class="fas fa-fire"></i></div>
+            </div>
+            <div class="min-info">
+                <h3>Juventude Efraim</h3>
+                <p>Focado no crescimento espiritual e social dos jovens, preparando a próxima geração de líderes.</p>
+                <div class="leader-tag">
+                    <i class="fas fa-user-circle"></i>
+                    Líder: Presbítero Paulo
+                </div>
+                <a href="#" class="btn-join">Saber Mais</a>
+            </div>
+        </div>
+
+        <div class="min-card" data-aos="zoom-in" data-aos-delay="200">
+            <div class="min-img">
+                <img src="https://images.unsplash.com/photo-1484662020986-75935d2ebc66?q=80&w=600&auto=format&fit=crop" alt="Casais">
+                <div class="min-icon"><i class="fas fa-heart"></i></div>
+            </div>
+            <div class="min-info">
+                <h3>Ministério de Casais</h3>
+                <p>Edificando famílias através de ensinamentos bíblicos sobre o matrimónio e a vida cristã no lar.</p>
+                <div class="leader-tag">
+                    <i class="fas fa-user-circle"></i>
+                    Líder: Pastor Carlos & Esposa
+                </div>
+                <a href="#" class="btn-join">Falar com Líder</a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="back-nav">
+        <a href="../index.html"><i class="fas fa-arrow-left"></i> Voltar ao Início</a>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+    </script>
+</body>
+</html>

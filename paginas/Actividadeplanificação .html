@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificação Anual</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+        body{background:#f4f6f9; overflow: hidden; position: relative;}
+
+        /* --- MODAL DE CONFIRMAÇÃO CENTRALIZADO --- */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none; align-items: center;
+            justify-content: center; z-index: 1000;
+        }
+        .modal {
+            background: white; padding: 30px; border-radius: 12px;
+            width: 350px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from{transform: scale(0.8); opacity:0;} to{transform: scale(1); opacity:1;} }
+        
+        .modal h3 { color: #0b2a4a; margin-bottom: 20px; font-size: 18px; }
+        .modal-btns { display: flex; justify-content: center; gap: 15px; }
+        .btn-modal { padding: 10px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; transition: 0.2s; }
+        .btn-sim { background: #e74c3c; color: white; }
+        .btn-nao { background: #eee; color: #333; }
+
+        /* --- TOPO --- */
+        .topbar{
+            height:65px; background:#f5a623;
+            display:flex; align-items:center; justify-content:space-between;
+            padding:0 25px; color:#fff; z-index: 100; position: relative;
+        }
+        .logo-top{display:flex;align-items:center;gap:12px;}
+        .logo-top img{width:45px;}
+        .logo-top span{font-family:'Playfair Display',serif; font-size:22px; font-weight:600; letter-spacing:2px;}
+
+        /* --- CONTAINER --- */
+        .container{display:flex; height:calc(100vh - 65px);}
+
+        .sidebar{
+            width:280px; background:#0b2a4a;
+            padding-top:20px; flex-shrink: 0;
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+        .sidebar ul{ list-style:none; margin-bottom: 120px; }
+        .sidebar li a{
+            display:flex; align-items:center; padding:16px 28px; 
+            color: rgba(255,255,255,0.9); text-decoration:none;
+            transition: all 0.3s ease; font-size: 16px; font-weight: 500;
+            border-left: 6px solid transparent;
+        }
+        .sidebar li a:hover, .sidebar li a.active{
+            background: #163f6b; color: #fff;
+            border-left: 6px solid #f5a623; padding-left: 35px;
+        }
+        .sidebar i{ min-width: 40px; font-size: 20px; }
+
+        .main{flex:1; padding:25px; overflow-y:auto; display:flex; flex-direction:column; gap:20px;}
+        .card{ background:#fff; border-radius:10px; padding:20px; box-shadow:0 4px 10px rgba(0,0,0,.05); }
+        
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        label{ font-size:13px; color:#666; font-weight: 600; display: block; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; outline: none; }
+        
+        .btn-acao { background: #f5a623; color: #fff; border: none; padding: 12px 25px; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .btn-print { background: #ccc; cursor: not-allowed; pointer-events: none; transition: 0.3s; }
+        .btn-print.active { background: #27ae60; cursor: pointer; pointer-events: auto; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { text-align: left; padding: 12px; background: #fafafa; color: #888; font-size: 12px; text-transform: uppercase; border-bottom: 2px solid #eee; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+        
+        .row-trimestre { background: #0b2a4a !important; color: #fff !important; font-weight: 800; text-align: center; }
+        .row-mes { background: #f5a623 !important; color: #fff !important; font-weight: 700; text-align: center; font-size: 16px; }
+        
+        .março-mulher-banner { background: #fff0f5; text-align: center; padding: 10px; border: 1px dashed #ff69b4; }
+        .março-mulher-banner span { color: #d02090; font-weight: 800; font-size: 16px; text-transform: uppercase; }
+
+        .acoes i { cursor: pointer; margin-right: 12px; }
+        .edit { color: #3498db; }
+        .delete { color: #e74c3c; }
+
+        .print-header { display: none; text-align: center; margin-bottom: 30px; }
+        .print-header img { width: 120px; margin-bottom: 15px; }
+        .print-header h2 { font-size: 24px; color: #000; font-weight: 700; }
+        .print-header h4 { font-size: 18px; color: #333; font-weight: 600; text-transform: uppercase; }
+        .print-header .lema { font-style: italic; font-size: 15px; color: #555; display: block; }
+        .print-header .ano-titulo { font-size: 20px; font-weight: 700; color: #f5a623; margin-top: 15px; border-top: 2px solid #f5a623; display: inline-block; padding-top: 5px; }
+
+        @media print {
+            .sidebar, .topbar, .no-print, .acoes, .btn-acao, .overlay { display: none !important; }
+            .container { display: block; }
+            .main { padding: 0; }
+            .card { box-shadow: none; border: none; padding: 0; }
+            .print-header { display: block !important; }
+            body { background: #fff; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            table { border: 1px solid #ccc; }
+            th { background: #fafafa !important; color: #888 !important; border: 1px solid #ccc; }
+            td { border: 1px solid #ccc; }
+            .row-trimestre { background: #0b2a4a !important; color: #fff !important; }
+            .row-mes { background: #f5a623 !important; color: #fff !important; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="overlay" id="modalOverlay">
+        <div class="modal">
+            <i class="fa fa-exclamation-triangle" style="font-size: 40px; color: #e74c3c; margin-bottom: 15px;"></i>
+            <h3>Deseja eliminar esta atividade?</h3>
+            <div class="modal-btns">
+                <button class="btn-modal btn-sim" id="confirmSim">SIM</button>
+                <button class="btn-modal btn-nao" id="confirmNao">NÃO</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="topbar">
+        <div class="logo-top">
+            <img src="foto/Logo.png" alt="Logo">
+            <span>ENFRAÍ</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <ul>
+                <li><a href="#"><i class="fa fa-chart-line"></i> Dashboard</a></li>
+                <li><a href="#"><i class="fa fa-users"></i> Membros</a></li>
+                <li><a href="#"><i class="fa fa-calendar-day"></i> Cultos Diários</a></li>
+                <li><a href="#"><i class="fa fa-graduation-cap"></i> Cursos</a></li>
+                <li><a href="#"><i class="fa fa-calendar-alt"></i>Planificação </a></li>
+                <li><a href="#"><i class="fa fa-wallet"></i> Finanças</a></li>
+                <li><a href="#"><i class="fa fa-gear"></i> Configurações</a></li>
+            </ul>
+        </div>
+    
+
+        <div class="main">
+            <div class="card no-print">
+                <h3 style="margin-bottom: 15px; color: #0b2a4a;">Registar Atividade</h3>
+                <div class="form-grid">
+                    <div style="grid-column: span 2;">
+                        <label>Atividade</label>
+                        <input type="text" id="atividade" placeholder="Nome da atividade...">
+                    </div>
+                    <div>
+                        <label>Mês</label>
+                        <select id="mesSel">
+                            <option value="1">JANEIRO</option>
+                            <option value="2">FEVEREIRO</option>
+                            <option value="3">MARÇO</option>
+                            <option value="4">ABRIL</option>
+                            <option value="5">MAIO</option>
+                            <option value="6">JUNHO</option>
+                            <option value="7">JULHO</option>
+                            <option value="8">AGOSTO</option>
+                            <option value="9">SETEMBRO</option>
+                            <option value="10">OUTUBRO</option>
+                            <option value="11">NOVEMBRO</option>
+                            <option value="12">DEZEMBRO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Data</label>
+                        <input type="text" id="dataDia" placeholder="Ex: 15 ou 20 a 25">
+                    </div>
+                    <div>
+                        <label>Responsável</label>
+                        <input type="text" id="responsavel" placeholder="Sector ou Responsável">
+                    </div>
+                </div>
+                <button class="btn-acao" id="btnSalvar" onclick="salvarAtividade()"><i class="fa fa-save"></i> GUARDAR ATIVIDADE</button>
+            </div>
+
+            <div class="card">
+                <div class="print-header">
+                    <img src="foto/Logo.png" alt="Logotipo">
+                    <h2>ASSEMBLEIA DE DEUS PENTECOSTAL</h2>
+                    <h4>MINISTÉRIO MACULUSSO</h4>
+                    <h4>CONGREGAÇÃO EFRAIM</h4>
+                    <span class="lema">Efraim, prosperidade com Cristo, prosperamos.</span>
+                    <div class="ano-titulo">PLANIFICAÇÃO ANUAL DE 2026</div>
+                </div>
+
+    
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;" class="no-print">
+                    <h3 style="color: #0b2a4a;">Cronograma de Atividades</h3>
+                    <button class="btn-acao btn-print" id="btnImprimir" onclick="window.print()">
+                        <i class="fa fa-print"></i> IMPRIMIR PLANIFICAÇÃO
+                    </button>
+                </div>
+
+                <table>
+                    <tbody id="tabelaCorpo"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(sessionStorage.getItem("enfrai_session_v1")) || [];
+        let editIdx = null;
+        let deleteIdx = null;
+        const nomesMeses = ["", "JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
+
+        function render() {
+            const tbody = document.getElementById("tabelaCorpo");
+            const btnPrint = document.getElementById("btnImprimir");
+            tbody.innerHTML = "";
+            db.sort((a, b) => a.mes - b.mes);
+            
+            if(db.length > 0) btnPrint.classList.add("active");
+            else {
+                btnPrint.classList.remove("active");
+                tbody.innerHTML = "<tr><td colspan='4' style='text-align:center; padding:40px; color:#ccc;'>Nenhuma atividade registada.</td></tr>";
+                return;
+            }
+
+            let lastTri = "";
+            let lastMes = "";
+
+            db.forEach((item, i) => {
+                const mesNum = parseInt(item.mes);
+                const tri = mesNum <= 3 ? "Iº TRIMESTRE" : mesNum <= 6 ? "IIº TRIMESTRE" : mesNum <= 9 ? "IIIº TRIMESTRE" : "IVº TRIMESTRE";
+                
+                if(tri !== lastTri) {
+                    tbody.innerHTML += `<tr><td colspan="4" class="row-trimestre">${tri}</td></tr>`;
+                    tbody.innerHTML += `<thead><tr><th style="width:120px;">DATA</th><th>ATIVIDADES</th><th style="width:250px;">RESPONSÁVEL</th><th class="no-print" style="width:80px;">AÇÕES</th></tr></thead>`;
+                    lastTri = tri; lastMes = "";
+                }
+
+                if(nomesMeses[mesNum] !== lastMes) {
+                    tbody.innerHTML += `<tr><td colspan="4" class="row-mes">${nomesMeses[mesNum]}</td></tr>`;
+                    lastMes = nomesMeses[mesNum];
+                }
+
+                if(nomesMeses[mesNum] === "MARÇO" && !item.atividade) {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td colspan="3" class="março-mulher-banner"><span>Março Mulher</span></td>
+                            <td class="acoes no-print">
+                                <i class="fa fa-pen edit" onclick="editar(${i})"></i>
+                                <i class="fa fa-trash delete" onclick="abrirModal(${i})"></i>
+                            </td>
+                        </tr>`;
+                } else {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="font-weight:bold;">${item.data}</td>
+                            <td>${item.atividade}</td>
+                            <td>${item.responsavel}</td>
+                            <td class="acoes no-print">
+                                <i class="fa fa-pen edit" onclick="editar(${i})"></i>
+                                <i class="fa fa-trash delete" onclick="abrirModal(${i})"></i>
+                            </td>
+                        </tr>`;
+                }
+            });
+        }
+
+        function salvarAtividade() {
+            const atividade = document.getElementById("atividade").value;
+            const data = document.getElementById("dataDia").value;
+            const mes = document.getElementById("mesSel").value;
+            const responsavel = document.getElementById("responsavel").value;
+
+            if (mes !== "3" && (!atividade || !data)) return alert("Preencha a atividade e a data!");
+
+            const obj = { atividade, data, mes, responsavel };
+            if(editIdx !== null) { db[editIdx] = obj; editIdx = null; document.getElementById("btnSalvar").innerHTML = '<i class="fa fa-save"></i> GUARDAR ATIVIDADE'; }
+            else { db.push(obj); }
+            
+            sessionStorage.setItem("enfrai_session_v1", JSON.stringify(db));
+            document.getElementById("atividade").value = "";
+            document.getElementById("dataDia").value = "";
+            document.getElementById("responsavel").value = "";
+            render();
+        }
+
+        window.editar = (i) => {
+            const item = db[i];
+            document.getElementById("atividade").value = item.atividade;
+            document.getElementById("dataDia").value = item.data;
+            document.getElementById("mesSel").value = item.mes;
+            document.getElementById("responsavel").value = item.responsavel;
+            editIdx = i;
+            document.getElementById("btnSalvar").innerHTML = '<i class="fa fa-sync"></i> ATUALIZAR ITEM';
+        };
+
+        function abrirModal(i) { deleteIdx = i; document.getElementById("modalOverlay").style.display = "flex"; }
+        document.getElementById("confirmNao").onclick = () => document.getElementById("modalOverlay").style.display = "none";
+        document.getElementById("confirmSim").onclick = () => {
+            if(deleteIdx !== null) { db.splice(deleteIdx, 1); sessionStorage.setItem("enfrai_session_v1", JSON.stringify(db)); render(); }
+            document.getElementById("modalOverlay").style.display = "none";
+            deleteIdx = null;
+        };
+
+        window.onload = render;
+    </script>
+</body>
+</html>

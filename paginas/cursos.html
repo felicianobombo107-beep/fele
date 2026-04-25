@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFRAIM- Gestão de Cursos</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+        body{background:#f4f6f9; overflow: hidden;}
+
+        /* --- TOPO (BARRA LARANJA) --- */
+        .topbar{
+            height:65px;
+            background:#f5a623;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:0 25px;
+            color:#fff;
+            z-index: 100;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .logo{display:flex;align-items:center;gap:12px;}
+        .logo img{width:38px;}
+        .logo span{font-size:22px; font-weight: 700; letter-spacing: 1.5px;}
+        
+        .user-info{display:flex;align-items:center;gap:12px;}
+        .user-info img{width:40px; height:40px; border-radius:50%; border: 2px solid #fff; background:#eee;}
+        .user-info span{font-weight: 500;}
+
+        /* --- LAYOUT PRINCIPAL --- */
+        .container{display:flex; height:calc(100vh - 65px);}
+
+        /* --- SIDEBAR (MENU LATERAL AZUL) --- */
+        .sidebar{
+            width:280px;
+            background:#0b2a4a;
+            padding-top:20px;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        .sidebar ul{list-style:none;}
+        .sidebar li{margin-bottom: 2px;}
+        .sidebar li a{
+            display:flex;
+            align-items:center;
+            padding:16px 28px; 
+            color: rgba(255,255,255,0.9);
+            text-decoration:none;
+            transition: all 0.3s ease;
+            font-size: 15.5px;
+            border-left: 5px solid transparent;
+        }
+
+        /* Efeito de Hover solicitado */
+        .sidebar li a:hover{
+            background: #163f6b;
+            color: #fff;
+            border-left: 5px solid #f5a623; /* Barra lateral laranja */
+            padding-left: 35px; /* Deslocamento suave */
+        }
+
+        /* Ícones da Sidebar */
+        .sidebar i{
+            min-width: 40px; /* Mais espaço entre ícone e texto */
+            font-size: 19px;
+        }
+
+        .sidebar .seta{
+            margin-left: auto;
+            font-size: 12px;
+            opacity: 0.5;
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        .main{
+            flex:1;
+            padding:30px;
+            overflow-y:auto;
+            display: flex;
+            gap: 25px;
+        }
+
+        /* --- CARDS --- */
+        .card{
+            background:#fff;
+            padding:25px;
+            border-radius:15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            margin-bottom:20px;
+        }
+        h2{margin-bottom:20px; color:#0b2a4a; font-size: 20px; font-weight: 600;}
+        
+        /* Grid de Cursos */
+        .grid-cursos{
+            display:grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap:12px;
+            margin-bottom: 20px;
+        }
+        .card-curso{
+            padding:15px;
+            background:#f8f9fa;
+            border-radius:10px;
+            text-align:center;
+            cursor:pointer;
+            transition: 0.2s;
+            border: 1px solid #eee;
+            font-weight: 600;
+            color: #444;
+        }
+        .card-curso:hover{
+            background:#f5a623;
+            color:#fff;
+            border-color: #f5a623;
+            transform: translateY(-3px);
+        }
+
+        /* --- FORMULÁRIO --- */
+        label{font-size:13px; color:#666; margin-bottom:6px; display:block; font-weight: 600;}
+        input{
+            width:100%;
+            padding:12px 15px;
+            border-radius:8px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+            margin-bottom: 18px;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus{border-color: #f5a623; box-shadow: 0 0 5px rgba(245, 166, 35, 0.2);}
+
+        .btn-guardar{
+            width:100%;
+            background:#f5a623;
+            color:#fff;
+            border:none;
+            padding:16px;
+            border-radius:10px;
+            font-size:16px;
+            font-weight:700;
+            cursor:pointer;
+            transition: 0.3s;
+        }
+        .btn-guardar:hover{background:#d98c08; box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);}
+
+        /* --- TABELA DE REGISTOS --- */
+        .search-box{
+            background:#f1f3f6;
+            padding:12px 20px;
+            border-radius:50px;
+            margin-bottom:20px;
+            display:flex;
+            align-items:center;
+        }
+        .search-box input{border:none; background:transparent; margin-bottom:0; padding-left:10px;}
+
+        .tabela-container{max-height: 400px; overflow-y: auto;}
+        table{width:100%; border-collapse: collapse;}
+        th{text-align:left; padding:12px; color:#888; font-size:13px; text-transform:uppercase; background:#fafafa; position: sticky; top: 0;}
+        td{padding:14px 12px; border-bottom: 1px solid #eee; font-size: 14px; color:#333;}
+        
+        .acoes i{cursor:pointer; margin-right:12px; font-size:16px;}
+        .edit{color:#3b82f6;}
+        .delete{color:#ef4444;}
+
+        /* --- ALERTAS --- */
+        .toast{padding:12px; border-radius:8px; text-align:center; margin-top:15px; display:none; font-weight:600;}
+        .sucesso{background:#d1fae5; color:#065f46; border: 1px solid #a7f3d0;}
+        .erro{background:#fee2e2; color:#991b1b; border: 1px solid #fecaca;}
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="logo">
+           <img src="foto/Logo.png">
+            <span>EFRAIM</span>
+        </div>
+        <div class="user-info">
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <aside class="sidebar">
+            <ul>
+                <li><a href=""><i class="fa fa-chart-line"></i> Dashboard <i class="fa fa-angle-right seta"></i></a></li>
+                <li><a href="Membros.html"><i class="fa fa-users"></i> Membros <i class="fa fa-angle-right seta"></i></a></li>
+                <li><a href="Cadastro de cultos.htm"><i class="fa fa-calendar-day"></i> Cultos Diários <i class="fa fa-angle-right seta"></i></a></li>
+                <li><a href="#" style="background:#163f6b; border-left: 5px solid #f5a623;"><i class="fa fa-graduation-cap"></i> Cursos <i class="fa fa-angle-right seta"></i></a></li>
+                 <li><a href="Actividadeplanificação .html"><i class="fa fa-calendar-alt"></i> Planificação <i class="fa fa-angle-right seta"></i></a></li>
+                <li><a href="#"><i class="fa fa-dollar-sign"></i> Finanças <i class="fa fa-angle-right seta"></i></a></li>
+                <li><a href="#"><i class="fa fa-gear"></i> Configurações <i class="fa fa-angle-right seta"></i></a></li>
+            </ul>
+        </aside>
+
+    
+        <main class="main">
+            
+            <div style="flex: 2;">
+               <div class="card">
+                    <h2>Cursos Disponíveis</h2>
+                    <div class="grid-cursos">
+                        <div class="card-curso" onclick="setCurso('Teologia')">Teologia</div>
+                        <div class="card-curso" onclick="setCurso('Informática')">Informática</div>
+                        <div class="card-curso" onclick="setCurso('Programação')">Programação</div>
+                        <div class="card-curso" onclick="setCurso('Multimédia')">Multimédia</div>
+                        <div class="card-curso" onclick="setCurso('Pastelaria')">Pastelaria</div>
+                        <div class="card-curso" onclick="setCurso('Decoração')">Decoração</div>
+                        <div class="card-curso" onclick="setCurso('Música')">Música</div>
+                        <div class="card-curso" onclick="setCurso('Evangelismo')">Evangelismo</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Registos de Alunos</h2>
+                    <div class="search-box">
+                        <i class="fa fa-search" style="color:#aaa;"></i>
+                        <input type="text" id="pesquisar" placeholder="Pesquisar ID ou Nome do Aluno..." onkeyup="filtrar()">
+                    </div>
+                    <div class="tabela-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome do Aluno</th>
+                                    <th>Curso</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="listaDados"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div style="flex: 1; min-width: 340px;">
+                <div class="card">
+                    <h2>Nova Inscrição</h2>
+                    
+                    <label>Nome Completo</label>
+                    <input type="text" id="nome" placeholder="Introduza apenas letras" oninput="soLetras(this)">
+                    
+                    <label>Telefone (Angola)</label>
+                    <input type="text" id="tel" value="+244" maxlength="13" oninput="soNumeros(this)">
+                    
+                    <label>Nº Bilhete de Identidade (BI)</label>
+                    <input type="text" id="bi" placeholder="Ex: 005621432LA041" maxlength="14">
+                    
+                    <label>Curso Selecionado</label>
+                    <input type="text" id="curso" readonly placeholder="Clique num curso ao lado" style="background:#f4f4f4; color:#555; cursor:not-allowed;">
+
+                    <button class="btn-guardar" onclick="salvar()">GUARDAR ALUNO</button>
+
+                    <div id="statusSucesso" class="toast sucesso">✔ Dados guardados com sucesso!</div>
+                    <div id="statusErro" class="toast erro"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem("enfrai_db")) || [];
+        let indexEdit = null;
+
+        // VALIDAÇÕES
+        function soLetras(i) { i.value = i.value.replace(/[0-9]/g, ""); }
+        
+        function soNumeros(i) {
+            if (!i.value.startsWith("+244")) i.value = "+244";
+            let bruto = i.value.substring(4).replace(/\D/g, "");
+            i.value = "+244" + bruto.substring(0, 9);
+        }
+
+        function validarBI(bi) {
+            // Padrão: 9 números + 2 letras + 3 números
+            return /^\d{9}[A-Z]{2}\d{3}$/.test(bi.toUpperCase());
+        }
+
+        function setCurso(nome) { document.getElementById("curso").value = nome; }
+
+        function msg(tipo, texto) {
+            const el = tipo === 'ok' ? document.getElementById("statusSucesso") : document.getElementById("statusErro");
+            el.innerText = texto;
+            el.style.display = "block";
+            setTimeout(() => el.style.display = "none", 3000);
+        }
+
+        // CRUD
+        function salvar() {
+            const nome = document.getElementById("nome").value.trim();
+            const tel = document.getElementById("tel").value.trim();
+            const bi = document.getElementById("bi").value.trim().toUpperCase();
+            const curso = document.getElementById("curso").value;
+
+            if(!nome || !tel || tel === "+244" || !bi || !curso) {
+                msg('erro', "Atenção: Todos os campos são obrigatórios!");
+                return;
+            }
+
+            if(tel.length < 13) {
+                msg('erro', "Número de telefone incompleto!");
+                return;
+            }
+
+            if(!validarBI(bi)) {
+                msg('erro', "BI Inválido! Use o formato: 000000000XX000");
+                return;
+            }
+
+            if(indexEdit !== null) {
+                db[indexEdit] = { id: db[indexEdit].id, nome, tel, bi, curso };
+                indexEdit = null;
+            } else {
+                const novoID = String(db.length + 1).padStart(3, '0');
+                db.push({ id: novoID, nome, tel, bi, curso });
+            }
+
+            localStorage.setItem("enfrai_db", JSON.stringify(db));
+            limpar();
+            render();
+            msg('ok', "✔ Registo concluído!");
+        }
+
+        function render(dados = db) {
+            const html = document.getElementById("listaDados");
+            html.innerHTML = "";
+            dados.forEach((item, i) => {
+                html.innerHTML += `
+                    <tr>
+                        <td><strong>${item.id}</strong></td>
+                        <td>${item.nome}</td>
+                        <td>${item.curso}</td>
+                        <td class="acoes">
+                            <i class="fa fa-pen edit" onclick="editar(${i})"></i>
+                            <i class="fa fa-trash delete" onclick="apagar(${i})"></i>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function editar(i) {
+            const p = db[i];
+            document.getElementById("nome").value = p.nome;
+            document.getElementById("tel").value = p.tel;
+            document.getElementById("bi").value = p.bi;
+            document.getElementById("curso").value = p.curso;
+            indexEdit = i;
+        }
+
+        function apagar(i) {
+            if(confirm("Tem certeza que deseja eliminar este registo?")) {
+                db.splice(i, 1);
+                localStorage.setItem("enfrai_db", JSON.stringify(db));
+                render();
+            }
+        }
+
+        function filtrar() {
+            const busca = document.getElementById("pesquisar").value.toLowerCase();
+            const filtrados = db.filter(item => 
+                item.nome.toLowerCase().includes(busca) || item.id.includes(busca)
+            );
+            render(filtrados);
+        }
+
+        function limpar() {
+            document.getElementById("nome").value = "";
+            document.getElementById("tel").value = "+244";
+            document.getElementById("bi").value = "";
+            document.getElementById("curso").value = "";
+            indexEdit = null;
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>

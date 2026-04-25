@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Membros | Sistema da Igreja</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f4f6f9;color:#333; overflow: hidden;}
+
+:root{
+    --laranja:#f5a623;
+    --laranja-hover:#e5941c;
+    --azul-hover:#163f6b;
+    --sidebar-bg:#0b2a4a;
+}
+
+/* TOPO */
+.topbar{
+    height:65px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 25px;
+    background: var(--laranja);
+    color:#fff;
+    z-index: 100;
+    position: relative;
+}
+.topbar .logo{ display:flex; align-items:center; gap:10px; }
+.topbar .logo img{ width:40px; }
+.topbar .logo span { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; letter-spacing: 1.5px; }
+
+.topbar .top-icons{ display:flex; align-items:center; gap:10px; }
+.topbar .top-icons img{ width:35px; height:35px; border-radius:50%; border:2px solid #fff; object-fit: cover; }
+
+/* CONTAINER GERAL */
+.container{ display:flex; height:calc(100vh - 65px); }
+
+/* SIDEBAR TOTALMENTE PADRONIZADA (280px) */
+.sidebar{
+    width:280px;
+    background:var(--sidebar-bg);
+    color:#fff;
+    padding-top:20px;
+    flex-shrink: 0;
+}
+.sidebar ul{list-style:none;}
+.sidebar li a{
+    text-decoration:none;
+    color:rgba(255,255,255,0.9);
+    display:flex;
+    align-items:center;
+    padding:16px 28px;
+    transition: all 0.3s ease;
+    border-left: 5px solid transparent;
+    font-size: 15.5px;
+}
+.sidebar li a:hover{
+    background:var(--azul-hover);
+    color: #fff;
+    border-left: 5px solid var(--laranja);
+    padding-left: 35px;
+}
+.sidebar i{ min-width:40px; font-size: 19px; }
+.sidebar .seta { margin-left: auto; font-size: 12px; opacity: 0.5; }
+
+/* MAIN */
+.main{ flex:1; padding:25px; overflow:auto; }
+
+.card{
+    background:#fff;
+    border-radius:12px;
+    padding:25px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+.header h3 { font-size: 22px; color: #0b2a4a; font-weight: 600; }
+.header button{
+    display:flex; align-items:center; gap:8px;
+    background: var(--laranja);
+    border:none; padding:12px 22px; color:#fff; border-radius:12px;
+    font-weight:600; cursor:pointer; transition: .3s;
+}
+.header button:hover { transform: translateY(-2px); background: var(--laranja-hover); }
+
+.search{ display:flex; gap:10px; margin-bottom:25px; }
+.search input{ flex:1; padding:12px 15px; border:1px solid #ddd; border-radius:10px; outline: none; }
+.search button{ background:var(--sidebar-bg); border:none; color:#fff; padding:12px 18px; border-radius:10px; cursor:pointer; }
+
+table{ width:100%; border-collapse:collapse; font-size:14px; }
+th,td{ padding:15px 10px; border-bottom:1px solid #eee; text-align:left; }
+th{ background:#f9f9f9; font-weight:600; color: #666; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+
+.avatar{ width:50px; height:50px; border-radius:50%; border:3px solid var(--laranja); object-fit:cover; }
+
+/* MODAIS */
+.modal{
+    position:fixed; top:0;left:0; width:100%;height:100%;
+    background:rgba(0,0,0,0.6); display:none; align-items:center; justify-content:center; z-index:1000;
+}
+.modal-content{
+    background:#fff; padding:30px; width:420px; border-radius:16px; position:relative; text-align: center;
+}
+.modal-content input { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #ddd; outline: none; }
+.modal-content label { display: block; text-align: left; font-size: 13px; margin-bottom: 5px; color: #555; font-weight: 500; }
+.modal-content button { width: 100%; padding: 14px; background: var(--laranja); border: none; color: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+
+/* MODAL ELIMINAR */
+#modalConfirm .modal-content { width: 320px; }
+.btn-confirm { background: var(--laranja) !important; margin-bottom: 10px; }
+.btn-cancel { background: #eee !important; color: #333 !important; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo">
+    <img src="foto/Logo.png">
+        <span>EFRAIM</span>
+    </div>
+   
+</div>
+
+<div class="container">
+
+<div class="sidebar">
+    <ul>
+        <li><a href="idex.html"><i class="fa fa-chart-line"></i> Dashboard <i class="fa fa-angle-right seta"></i></a></li>
+        <li><a href="#" style="background:#163f6b; border-left: 5px solid var(--laranja);"><i class="fa fa-users"></i> Membros <i class="fa fa-angle-right seta"></i></a></li>
+        <li><a href="paginas/Cadastro de cultos.htm"><i class="fa fa-calendar-day"></i> Cultos Diários <i class="fa fa-angle-right seta"></i></a></li>
+        <li><a href="cursos.html"><i class="fa fa-graduation-cap"></i> Cursos <i class="fa fa-angle-right seta"></i></a></li>
+       <li><a href="Actividadeplanificação .html"><i class="fa fa-calendar-alt"></i> Planificação <i class="fa fa-angle-right seta"></i></a></li>
+        <li><a href="financas.html"><i class="fa fa-dollar-sign"></i> Finanças <i class="fa fa-angle-right seta"></i></a></li>
+        <li><a href="configuracoes.html"><i class="fa fa-gear"></i> Configurações <i class="fa fa-angle-right seta"></i></a></li>
+    </ul>
+</div>
+
+<div class="main">
+    <div class="card">
+        <div class="header">
+            <h3>Gestão de Membros</h3>
+            <button onclick="abrirModal()"><i class="fa fa-plus"></i> Novo Membro</button>
+        </div>
+
+        <div class="search">
+            <input type="text" id="buscaNome" placeholder="Pesquisar por Nome">
+            <button onclick="filtrarMembros()"><i class="fa fa-search"></i></button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Foto</th>
+                    <th>Nome Completo</th>
+                    <th>Telefone</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaMembros"></tbody>
+        </table>
+    </div>
+</div>
+
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h3 id="tituloModal" style="margin-bottom: 20px; color: #0b2a4a;">Cadastrar Membro</h3>
+        <div onclick="document.getElementById('foto').click()">
+            <img id="previewFoto" src="https://via.placeholder.com/100?text=👤" class="avatar" style="width:100px; height:100px; cursor:pointer; margin-bottom:15px;">
+        </div>
+        <input type="file" id="foto" accept="image/*" style="display:none;" onchange="mostrarPreview(event)">
+        
+        <label>Nome Completo</label>
+        <input type="text" id="nome" placeholder="Digite o nome">
+        
+        <label>Data de Nascimento</label>
+        <input type="date" id="dataNascimento">
+        
+        <label>Telefone (+244 + 9 dígitos)</label>
+        <input type="text" id="telefone" value="+244" maxlength="14" placeholder="+244XXXXXXXXX">
+        
+        <label>E-mail</label>
+        <input type="email" id="email" placeholder="exemplo@email.com">
+        
+        <button onclick="salvarMembro()">FINALIZAR CADASTRO</button>
+    </div>
+</div>
+
+<div class="modal" id="modalConfirm">
+    <div class="modal-content">
+        <h4 style="margin-bottom: 10px;">Queres eliminar?</h4>
+        <p style="margin-bottom:25px; font-size:14px; color: #666;">Esta ação apaga o registro permanentemente.</p>
+        <button class="btn-confirm" id="btnSim">Sim, eliminar</button>
+        <button class="btn-cancel" onclick="fecharConfirm()">Não</button>
+    </div>
+</div>
+
+<script>
+let membros = [];
+let editIndex = null;
+let indexApagar = null;
+
+function mostrarPreview(event){
+    const reader = new FileReader();
+    reader.onload = function(){ document.getElementById("previewFoto").src = reader.result; }
+    reader.readAsDataURL(event.target.files[0]);
+}
+
+function abrirModal(index = null){
+    editIndex = index;
+    if(index !== null){
+        const m = membros[index];
+        document.getElementById("nome").value = m.nome; 
+        document.getElementById("dataNascimento").value = m.dataNascimento; 
+        document.getElementById("telefone").value = m.telefone; 
+        document.getElementById("email").value = m.email;
+        document.getElementById("previewFoto").src = m.foto || "https://via.placeholder.com/100?text=👤";
+        document.getElementById("tituloModal").innerText = "Editar Membro";
+    } else {
+        document.getElementById("nome").value=""; 
+        document.getElementById("dataNascimento").value=""; 
+        document.getElementById("email").value=""; 
+        document.getElementById("telefone").value="+244";
+        document.getElementById("previewFoto").src="https://via.placeholder.com/100?text=👤";
+        document.getElementById("tituloModal").innerText = "Cadastrar Membro";
+    }
+    document.getElementById("modal").style.display="flex";
+}
+
+function salvarMembro(){
+    const n = document.getElementById("nome").value;
+    const d = document.getElementById("dataNascimento").value;
+    const t = document.getElementById("telefone").value;
+    const e = document.getElementById("email").value;
+
+    if(!n || !d || !t || !e){
+        alert("Atenção: Preencha todos os campos!");
+        return;
+    }
+
+    const telReg = /^\+244\d{9}$/;
+    if(!telReg.test(t)){
+        alert("Erro no Telefone: Use +244 seguido de 9 números.");
+        return;
+    }
+
+    const m = { nome:n, dataNascimento:d, telefone:t, email:e, foto:document.getElementById("previewFoto").src };
+    
+    if(editIndex !== null) membros[editIndex] = m;
+    else membros.push(m);
+    
+    listarMembros();
+    document.getElementById("modal").style.display="none";
+}
+
+// Função para formatar o ID com 3 casas (001, 002...)
+function formatarID(num) {
+    return num.toString().padStart(3, '0');
+}
+
+function listarMembros(lista = membros){
+    const tbody = document.getElementById("tabelaMembros");
+    tbody.innerHTML="";
+    lista.forEach((m,i)=>{
+        tbody.innerHTML += `
+        <tr>
+            <td>${formatarID(i + 1)}</td>
+            <td><img src="${m.foto}" class="avatar"></td>
+            <td>${m.nome}</td>
+            <td>${m.telefone}</td>
+            <td>
+                <button onclick="abrirModal(${i})" style="border:none; background:none; color:#3b82f6; cursor:pointer; margin-right:15px; font-size: 16px;"><i class="fa fa-edit"></i></button>
+                <button onclick="confirmar(${i})" style="border:none; background:none; color:#ef4444; cursor:pointer; font-size: 16px;"><i class="fa fa-trash"></i></button>
+            </td>
+        </tr>`;
+    });
+}
+
+function confirmar(i){ indexApagar = i; document.getElementById("modalConfirm").style.display="flex"; }
+function fecharConfirm(){ document.getElementById("modalConfirm").style.display="none"; }
+
+document.getElementById("btnSim").onclick = function(){
+    membros.splice(indexApagar, 1);
+    listarMembros();
+    fecharConfirm();
+}
+
+function filtrarMembros(){
+    const b = document.getElementById("buscaNome").value.toLowerCase();
+    listarMembros(membros.filter(m => m.nome.toLowerCase().includes(b)));
+}
+
+document.getElementById('telefone').addEventListener('input', function (e) {
+    if (!this.value.startsWith('+244')) {
+        this.value = '+244';
+    }
+    let num = this.value.substring(1).replace(/\D/g, '');
+    this.value = '+' + num;
+});
+
+window.onclick = function(e){ if(e.target.className == "modal"){ e.target.style.display="none"; } }
+</script>
+
+</body>
+</html>

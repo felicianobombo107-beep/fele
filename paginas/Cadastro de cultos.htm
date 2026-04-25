@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFRAIM - Registo de Cultos</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+        body{background:#f4f6f9; overflow: hidden;}
+
+        /* --- CABEÇALHO (Conforme o estilo anterior) --- */
+        .topbar{
+            height:65px;
+            background:#f5a623;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:0 25px;
+            color:#fff;
+            z-index: 100;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .logo{display:flex;align-items:center;gap:12px;}
+        .logo img{width:38px;}
+        .logo span{font-family:'Playfair Display', serif; font-size:22px; font-weight: 700; letter-spacing: 1.5px;}
+        
+        .user-info{display:flex;align-items:center;gap:12px;}
+        .user-info img{width:40px; height:40px; border-radius:50%; border: 2px solid #fff; background:#eee;}
+        .user-info span{font-weight: 600;}
+
+        /* --- LAYOUT --- */
+        .container{display:flex; height:calc(100vh - 65px);}
+
+        /* --- MENU LATERAL (SIDEBAR ATUALIZADA) --- */
+        .sidebar{
+            width:280px;
+            background:#0b2a4a;
+            padding-top:20px;
+            flex-shrink: 0;
+        }
+        .sidebar ul{list-style:none;}
+        .sidebar li{margin-bottom: 2px;}
+        .sidebar li a{
+            display:flex;
+            align-items:center;
+            padding:16px 28px; 
+            color: rgba(255,255,255,0.9);
+            text-decoration:none;
+            transition: all 0.3s ease;
+            font-size: 15.5px;
+            border-left: 5px solid transparent;
+        }
+
+        .sidebar li a:hover{
+            background: #163f6b;
+            color: #fff;
+            border-left: 5px solid #f5a623;
+            padding-left: 35px;
+        }
+
+        .sidebar i{
+            min-width: 40px; 
+            font-size: 19px;
+        }
+
+        .sidebar .seta{
+            margin-left: auto;
+            font-size: 12px;
+            opacity: 0.5;
+        }
+
+    
+        /* --- CORPO PRINCIPAL --- */
+        .main{flex:1; padding:30px; overflow-y:auto;}
+
+        /* --- CARDS E FORMULÁRIO (Teu corpo original) --- */
+        .card{background:#fff; padding:25px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.08); margin-bottom:30px;}
+        h2, h3{margin-bottom:20px; color:#222;}
+        .row{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:15px; margin-bottom:15px;}
+        label{font-size:14px; color:#555; margin-bottom:5px; display:block; font-weight: 600;}
+        input, select{padding:12px; border-radius:8px; border:1px solid #ddd; font-size:14px; width:100%; outline: none;}
+        input:focus{border-color: #f5a623;}
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none; margin:0;}
+        
+        .total{font-weight:bold; color:#f59e0b; margin:15px 0; font-size:18px;}
+        
+        .btn{width:100%; background:linear-gradient(135deg,#f59e0b,#fbbf24); border:none; padding:15px; border-radius:10px; color:#fff; font-size:16px; font-weight:bold; cursor:pointer; transition: 0.3s;}
+        .btn:hover{transform: translateY(-2px); box-shadow: 0 4px 10px rgba(245, 166, 35, 0.3);}
+
+        /* TABELA */
+        table{width:100%; border-collapse:collapse; margin-top:15px; font-size:14px;}
+        th, td{padding:12px; border-bottom:1px solid #eee; text-align:left; white-space:nowrap;}
+        th{background:#f9fafb; color: #666; text-transform: uppercase; font-size: 12px;}
+        
+        .actions button{border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px; margin-right:5px; font-weight: 600;}
+        .edit{background:#3b82f6; color:#fff;}
+        .delete{background:#ef4444; color:#fff;}
+        
+        .search{max-width:300px; margin-bottom:15px; background: #eef1f5; border: none;}
+
+        /* TOAST */
+        .toast{position:fixed; bottom:30px; right:30px; background:#22c55e; color:#fff; padding:15px 25px; border-radius:10px; font-weight:bold; display:none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.1);}
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="logo">
+        <img src="foto/Logo.png">
+        <span>EFRAIM</span>
+    </div>
+</header>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <ul>
+            <li><a href="#"><i class="fa fa-chart-line"></i> Dashboard <i class="fa fa-angle-right seta"></i></a></li>
+            <li><a href="Membros.html"><i class="fa fa-users"></i> Membros <i class="fa fa-angle-right seta"></i></a></li>
+            <li><a href="Cadastro de cultos.htm" style="background:#163f6b; border-left: 5px solid #f5a623;"><i class="fa fa-calendar-day"></i> Cultos Diários <i class="fa fa-angle-right seta"></i></a></li>
+            <li><a href="cursos.html"><i class="fa fa-graduation-cap"></i> Cursos <i class="fa fa-angle-right seta"></i></a></li>
+              <li><a href="Actividadeplanificação .html"><i class="fa fa-calendar-alt"></i> Planificação <i class="fa fa-angle-right seta"></i></a></li>
+            <li><a href="#"><i class="fa fa-dollar-sign"></i> Finanças <i class="fa fa-angle-right seta"></i></a></li>
+            <li><a href="#"><i class="fa fa-gear"></i> Configurações <i class="fa fa-angle-right seta"></i></a></li>
+        </ul>
+    </aside>
+
+    <main class="main">
+
+        <div class="card" id="formulario">
+            <h2>Registo de Culto</h2>
+
+            <div class="row">
+                <div><label>Data</label><input type="date" id="data"></div>
+                <div>
+                    <label>Tipo de Culto</label>
+                    <select id="tipo">
+                        <option value="">-- Selecionar --</option>
+                        <option>Interseção</option>
+                        <option>Evangelização</option>
+                        <option>Culto de Adoração</option>
+                        <option>Culto de Ensino</option>
+                    </select>
+                </div>
+                <div><label>Pregador</label><input type="text" id="pregador"></div>
+                <div><label>Moderador</label><input type="text" id="moderador"></div>
+            </div>
+
+            <div class="row">
+                <div><label>Homens</label><input type="number" id="homens" value="0" min="0"></div>
+                <div><label>Mulheres</label><input type="number" id="mulheres" value="0" min="0"></div>
+                <div><label>Adolescentes</label><input type="number" id="adolescentes" value="0" min="0"></div>
+                <div><label>Crianças</label><input type="number" id="criancas" value="0" min="0"></div>
+            </div>
+
+            <p class="total">Total de Assistência: <span id="total">0</span></p>
+
+            <div class="row">
+                <div>
+                    <label>Oferta Total</label>
+                    <div style="display:flex; align-items:center;">
+                        <input type="number" id="oferta" value="0" min="0" style="flex:1;">
+                        <span style="margin-left:12px; font-weight:bold; color: #0b2a4a;">Kz</span>
+                    </div>
+                </div>
+            </div>
+
+            <br>
+            <button class="btn" onclick="guardarCulto()">GUARDAR REGISTO</button>
+        </div>
+
+        <div class="card">
+            <h3>Histórico de Registos</h3>
+            <input type="text" id="pesquisa" class="search" placeholder="🔍 Pesquisar por tipo de culto..." onkeyup="filtrar()">
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Pregador</th>
+                            <th>Moderador</th>
+                            <th>Total</th>
+                            <th>Oferta</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<div class="toast" id="toast">✔ Culto guardado com sucesso</div>
+
+<script>
+    const campos=['homens','mulheres','adolescentes','criancas'];
+    let cultos= JSON.parse(localStorage.getItem('enfrai_cultos')) || [];
+    let editIndex=null;
+
+    // Atualizar total automaticamente
+    campos.forEach(c=>{
+        const el=document.getElementById(c);
+        el.addEventListener('input',()=>{
+            if(el.value<0) el.value=0;
+            document.getElementById('total').innerText = campos.reduce((sum,id)=>sum+(+document.getElementById(id).value||0),0);
+        });
+    });
+
+    function limparCampos(){
+        document.getElementById('data').value = '';
+        document.getElementById('tipo').value = '';
+        document.getElementById('pregador').value = '';
+        document.getElementById('moderador').value = '';
+        campos.forEach(c=>document.getElementById(c).value=0);
+        document.getElementById('total').innerText=0;
+        document.getElementById('oferta').value=0;
+        editIndex=null;
+    }
+
+    function guardarCulto(){
+        const culto={
+            data: document.getElementById('data').value,
+            tipo: document.getElementById('tipo').value,
+            pregador: document.getElementById('pregador').value,
+            moderador: document.getElementById('moderador').value,
+            homens: +document.getElementById('homens').value,
+            mulheres: +document.getElementById('mulheres').value,
+            adolescentes: +document.getElementById('adolescentes').value,
+            criancas: +document.getElementById('criancas').value,
+            total: +document.getElementById('total').innerText,
+            oferta: +document.getElementById('oferta').value
+        };
+
+        if(!culto.data || !culto.tipo) {
+            alert("Por favor, preencha a data e o tipo de culto.");
+            return;
+        }
+
+        if(editIndex!==null){ cultos[editIndex]=culto; editIndex=null; }
+        else{ cultos.push(culto); }
+
+        localStorage.setItem('enfrai_cultos', JSON.stringify(cultos));
+        cultos.sort((a,b)=>new Date(b.data)-new Date(a.data));
+        renderizar();
+        mostrarToast();
+        limparCampos();
+    }
+
+    function renderizar(lista=cultos){
+        const tbody = document.getElementById('tabela');
+        tbody.innerHTML='';
+        lista.forEach((c,i)=>{
+            tbody.innerHTML+=`
+            <tr>
+                <td>${c.data}</td>
+                <td>${c.tipo}</td>
+                <td>${c.pregador}</td>
+                <td>${c.moderador}</td>
+                <td><strong>${c.total}</strong></td>
+                <td>${c.oferta.toLocaleString('pt-PT')} Kz</td>
+                <td class="actions">
+                    <button class="edit" onclick="editar(${i})">Editar</button>
+                    <button class="delete" onclick="eliminar(${i})">Eliminar</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    function editar(i){
+        const c=cultos[i];
+        document.getElementById('data').value=c.data;
+        document.getElementById('tipo').value=c.tipo;
+        document.getElementById('pregador').value=c.pregador;
+        document.getElementById('moderador').value=c.moderador;
+        document.getElementById('homens').value=c.homens;
+        document.getElementById('mulheres').value=c.mulheres;
+        document.getElementById('adolescentes').value=c.adolescentes;
+        document.getElementById('criancas').value=c.criancas;
+        document.getElementById('total').innerText=c.total;
+        document.getElementById('oferta').value=c.oferta;
+        editIndex=i;
+        document.getElementById("formulario").scrollIntoView({behavior:"smooth"});
+    }
+
+    function eliminar(i){
+        if(confirm("Deseja eliminar este registo?")){
+            cultos.splice(i,1);
+            localStorage.setItem('enfrai_cultos', JSON.stringify(cultos));
+            renderizar();
+        }
+    }
+
+    function filtrar(){
+        const termo = document.getElementById('pesquisa').value.toLowerCase();
+        renderizar(cultos.filter(c=>c.tipo.toLowerCase().includes(termo)));
+    }
+
+    function mostrarToast(){
+        const t = document.getElementById('toast');
+        t.style.display="block";
+        setTimeout(()=>t.style.display="none",2000);
+    }
+
+    window.onload = renderizar;
+</script>
+
+</body>
+</html>
